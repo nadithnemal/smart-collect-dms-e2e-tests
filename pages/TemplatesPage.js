@@ -77,9 +77,10 @@ export class TemplatesPage {
   }
 
   async deleteTemplate(name) {
-    await this.page.getByRole('button', { name: `Delete ${name}` }).click();
-    await this.page.getByRole('button', { name: 'Delete', exact: true }).click();
-  }
+  await this.page.getByRole('checkbox', { name: `Select ${name}` }).check();
+  await this.page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await this.page.getByRole('button', { name: 'Delete permanently' }).click();
+}
 
   async submitForApproval() {
   await this.submitForApprovalButton.click();
