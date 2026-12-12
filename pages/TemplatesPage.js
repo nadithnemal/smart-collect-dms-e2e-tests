@@ -21,6 +21,8 @@ export class TemplatesPage {
     this.rollbackButton = page.getByRole('button', { name: 'Rollback', exact: true });
     this.submitForApprovalButton = page.getByRole('button', { name: 'Submit for Approval' });
     this.submitConfirmButton = page.getByRole('button', { name: 'Submit', exact: true });
+    this.searchField = page.getByPlaceholder(/Search templates/);
+    this.noResultsMessage = page.getByText('No templates match your filters.');
   }
 
   async goto() {
@@ -90,5 +92,11 @@ export class TemplatesPage {
   await this.submitConfirmButton.click();
   const response = await submitted;
   expect(response.ok()).toBeTruthy();
+}
+
+get dataRows() {
+  return this.page.getByRole('row').filter({
+    has: this.page.getByRole('checkbox', { name: /^Select (?!all)/i }),
+  });
 }
 }

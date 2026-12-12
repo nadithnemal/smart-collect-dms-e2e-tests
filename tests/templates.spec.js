@@ -127,4 +127,41 @@ test.describe('Templates', () => {
 
     await expect(templates.templateCell(name)).toHaveCount(0);
   });
+
+  test('searching for a name that does not exist shows the empty message', async ({ page }) => {
+  await templates.searchField.fill('zzzz');
+
+  await expect(templates.noResultsMessage).toBeVisible();
+  await expect(templates.dataRows).toHaveCount(0);
+  await expect(page.getByText('0 templates')).toBeVisible();
+});
+
+test('searching shows only templates that match', async () => {
+  await templates.searchField.fill('pending');
+
+  await expect(templates.dataRows.first()).toBeVisible();
+  await expect(templates.dataRows.filter({ hasNotText: 'pending' })).toHaveCount(0);
+});
+
+test('status filter shows only templates with that status', async ({ page }) => {
+  for (const [value, label] of [['approved', 'Approved'], ['rejected', 'Rejected']]) {
+    await templates.filterByStatus(value);
+
+    await expect(templates.dataRows.first()).toBeVisible();
+    await expect(
+      templates.dataRows.filter({ hasNot: page.getByText(label, { exact: true }) })
+    ).toHaveCount(0);
+  }
+});
+
+test('search and status filter work together', async ({ page }) => {
+  await templates.filterByStatus('approved');
+  await templates.searchField.fill('AUTO');
+
+  await expect(templates.dataRows.first()).toBeVisible();
+  await expect(templates.dataRows.filter({ hasNotText: 'AUTO' })).toHaveCount(0);
+  await expect(
+    templates.dataRows.filter({ hasNot: page.getByText('Approved', { exact: true }) })
+  ).toHaveCount(0);
+});
 });
