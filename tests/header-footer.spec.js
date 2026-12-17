@@ -44,4 +44,11 @@ test.describe('Header and Footer', () => {
 
     await expect(hf.profileCard(name)).toHaveCount(0);
   });
+
+  test('logo upload only offers image files and shows the upload hint', async ({ page }) => {
+  await hf.newProfileButton.click();
+
+  await expect(page.locator('input[type="file"]')).toHaveAttribute('accept', 'image/*');
+  await expect(page.getByText(/PNG, JPG or SVG/)).toBeVisible();
+});
 });
