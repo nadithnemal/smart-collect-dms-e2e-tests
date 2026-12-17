@@ -43,4 +43,16 @@ test.describe('Role based sidebar', () => {
     await expectSidebar(page, ['Approval Queue', 'Templates', 'Header & Footer']);
     await context.close();
   });
+
+  test('creator opening User Accounts by address sees Access Restricted', async ({ browser, baseURL }) => {
+  const { context, page } = await loginAs(browser, baseURL, process.env.CREATOR_EMAIL, process.env.CREATOR_PASSWORD);
+  await expect(sidebarLink(page, 'Templates')).toBeVisible(); // wait until the login has finished
+
+  await page.goto('/admin/users');
+
+  await expect(page.getByText('Access Restricted', { exact: true })).toBeVisible();
+  await expect(page.getByText(/only accessible to users with user management permission/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'New user' })).toHaveCount(0);
+  await context.close();
+});
 });
